@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>导视牌设计大师 · 旗舰版 | Signage Design Engine</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg-deep: #0b0e11;
+      --surface: #13171d;
+      --surface-elevated: #1a1f27;
+      --border: #2a303a;
+      --border-active: #c9a84c;
+      --text-primary: #e6e8ec;
+      --text-secondary: #9aa1ad;
+      --text-muted: #5e6673;
+      --gold: #c9a84c;
+      --gold-light: #e0c77b;
+      --gold-dark: #9e7d2d;
+      --shadow-card: 0 8px 24px rgba(0,0,0,0.6);
+      --font-sans: 'Inter', 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    body {
+      background: var(--bg-deep); color: var(--text-primary);
+      font-family: var(--font-sans); line-height: 1.5;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    .metal-bg {
+      position: fixed; inset:0; background: radial-gradient(ellipse at 30% 20%, rgba(201,168,76,0.03) 0%, transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 8px);
+      pointer-events: none; z-index: 0;
+    }
+    .app-container { max-width: 1600px; margin:0 auto; padding:16px 20px; position:relative; z-index:1; }
+    .top-bar {
+      display:flex; align-items:center; gap:16px; padding:12px 20px;
+      background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+      margin-bottom:20px; backdrop-filter:blur(12px); box-shadow:var(--shadow-card);
+    }
+    .logo-mark {
+      width:42px; height:42px; background:linear-gradient(145deg,#2a2415,#1f1a0d);
+      border:1px solid var(--gold-dark); border-radius:10px; display:flex;
+      align-items:center; justify-content:center; font-size:24px; font-weight:800;
+      color:var(--gold-light); box-shadow:inset 0 1px 4px rgba(0,0,0,0.6),0 4px 10px rgba(201,168,76,0.15);
+    }
+    .top-title { font-size:1.25rem; font-weight:700; letter-spacing:0.5px; color:#fff; }
+    .top-title span { color:var(--gold); font-weight:800; }
+    .top-badge {
+      background:rgba(201,168,76,0.12); border:1px solid var(--gold-dark);
+      padding:4px 14px; border-radius:20px; font-size:0.7rem; font-weight:700;
+      letter-spacing:1.5px; color:var(--gold-light); text-transform:uppercase;
+    }
+    .stats { margin-left:auto; display:flex; gap:24px; font-size:0.75rem; color:var(--text-secondary); }
+    .stats b { color:var(--gold-light); }
+    .main-layout { display:grid; grid-template-columns:420px 1fr; gap:20px; align-items:start; }
+    @media (max-width:1100px) { .main-layout { grid-template-columns:1fr; } }
+    .panel {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow-card);
+    }
+    .panel-header {
+      display:flex; align-items:center; gap:10px; margin-bottom:18px;
+      padding-bottom:12px; border-bottom:1px solid var(--border);
+    }
+    .panel-header h3 { font-weight:700; font-size:0.9rem; text-transform:uppercase; letter-spacing:2px; color:var(--gold); }
+    .selector-group { margin-bottom:18px; }
+    .selector-label {
+      font-size:0.7rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:1.2px; color:var(--text-secondary); margin-bottom:8px;
+      display:flex; align-items:center; gap:6px;
+    }
+    .button-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip-btn {
+      background:transparent; border:1px solid var(--border); color:var(--text-secondary);
+      padding:7px 14px; border-radius:20px; font-size:0.72rem; font-weight:600;
+      cursor:pointer; transition:var(--transition); white-space:nowrap;
+      letter-spacing:0.3px; display:inline-flex; align-items:center; gap:6px;
+    }
+    .chip-btn:hover { border-color:#5a5f6b; color:#d0d5dd; background:rgba(255,255,255,0.03); }
+    .chip-btn.active {
+      background:rgba(201,168,76,0.15); border-color:var(--gold);
+      color:var(--gold-light); box-shadow:0 0 8px rgba(201,168,76,0.2); font-weight:700;
+    }
+    .color-dot {
+      display:inline-block; width:14px; height:14px; border-radius:4px;
+      border:1px solid rgba(255,255,255,0.15); flex-shrink:0;
+    }
+    .scroll-buttons {
+      max-height:200px; overflow-y:auto; display:flex; flex-wrap:wrap; gap:6px;
+      padding-right:4px; margin-bottom:4px;
+    }
+    .scroll-buttons::-webkit-scrollbar { width:4px; }
+    .scroll-buttons::-webkit-scrollbar-thumb { background:#30363d; border-radius:2px; }
+    .level-tag {
+      width:100%; font-size:0.65rem; font-weight:700; color:var(--gold); margin-top:6px;
+      padding-left:2px; letter-spacing:0.5px;
+    }
+    .dimension-input {
+      background:#0b0e11; border:1px solid var(--border); color:#fff;
+      padding:8px 12px; border-radius:20px; width:140px; font-size:0.75rem;
+      font-family:var(--font-mono); margin-right:8px;
+    }
+    .generate-btn {
+      width:100%; padding:14px; background:linear-gradient(135deg,#2d2516,#1f1a0d);
+      border:1px solid var(--gold-dark); color:var(--gold-light); font-weight:800;
+      font-size:0.9rem; letter-spacing:1.5px; border-radius:30px; cursor:pointer;
+      transition:all 0.25s; text-transform:uppercase; margin-top:12px;
+      box-shadow:0 4px 16px rgba(201,168,76,0.2);
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .generate-btn:hover {
+      background:linear-gradient(135deg,#3e331e,#2a2313);
+      border-color:var(--gold); color:#fff;
+      box-shadow:0 8px 24px rgba(201,168,76,0.35);
+    }
+    .action-row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .btn-secondary {
+      background:transparent; border:1px solid var(--border); color:var(--text-secondary);
+      padding:8px 16px; border-radius:20px; font-size:0.7rem; font-weight:600;
+      cursor:pointer; transition:var(--transition);
+    }
+    .btn-secondary:hover { border-color:#666; color:#ddd; }
+    .schemes-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(460px,1fr)); gap:16px; }
+    @media (max-width:600px) { .schemes-grid { grid-template-columns:1fr; } }
+    .scheme-card {
+      background:var(--surface-elevated); border:1px solid var(--border);
+      border-radius:var(--radius-md); overflow:hidden; transition:var(--transition);
+      box-shadow:0 4px 14px rgba(0,0,0,0.4);
+    }
+    .scheme-card:hover { border-color:#4a5567; transform:translateY(-3px); box-shadow:0 12px 28px rgba(0,0,0,0.6); }
+    .card-header {
+      padding:12px 16px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      background:rgba(255,255,255,0.02);
+    }
+    .scheme-index { font-weight:800; font-size:1rem; color:var(--gold); }
+    .attribute-chips { display:flex; flex-wrap:wrap; gap:4px; }
+    .attr-chip {
+      font-size:0.6rem; padding:3px 10px; border-radius:12px; font-weight:700;
+      letter-spacing:0.4px; background:rgba(255,255,255,0.04);
+      border:1px solid var(--border); color:var(--text-secondary); white-space:nowrap;
+    }
+    .attr-chip.style { border-color:#b0893c; color:#e0c77b; }
+    .attr-chip.color { border-color:#3a7bd5; color:#8bb5f5; }
+    .attr-chip.material { border-color:#3c9d6e; color:#7ed6a5; }
+    .attr-chip.process { border-color:#aa5cb5; color:#d9a3e0; }
+    .card-body { padding:14px 16px; flex:1; display:flex; flex-direction:column; gap:10px; }
+    .info-line { display:flex; flex-wrap:wrap; gap:12px 20px; font-size:0.7rem; color:var(--text-secondary); }
+    .info-line span { font-weight:600; color:#cbd5e0; }
+    .prompt-container {
+      background:#0b0e11; border:1px solid #1e2329; border-radius:var(--radius-sm);
+      padding:12px; font-family:var(--font-mono); font-size:0.68rem;
+      line-height:1.7; color:#b0b8c4; max-height:220px; overflow-y:auto;
+      word-break:break-word; white-space:pre-wrap;
+    }
+    .prompt-label { font-family:var(--font-sans); font-size:0.6rem; color:var(--gold); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; display:block; }
+    .card-footer { padding:10px 16px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; background:rgba(0,0,0,0.15); }
+    .copy-btn {
+      background:linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.02));
+      border:1px solid #3d3d4a; color:#c0b89a;
+      padding:8px 18px; border-radius:24px; font-size:0.7rem; font-weight:600;
+      cursor:pointer; transition:all 0.25s;
+      display:inline-flex; align-items:center; gap:6px;
+      letter-spacing:0.4px; position:relative; overflow:hidden;
+    }
+    .copy-btn::after {
+      content:''; position:absolute; inset:0; background:rgba(255,255,255,0.03);
+      opacity:0; transition:opacity 0.3s;
+    }
+    .copy-btn:hover {
+      border-color:var(--gold); color:var(--gold-light);
+      background:rgba(201,168,76,0.2); box-shadow:0 0 16px rgba(201,168,76,0.25);
+      transform:translateY(-1px);
+    }
+    .copy-btn:hover::after { opacity:1; }
+    .copy-btn:active { transform:scale(0.97); }
+    .empty-state { text-align:center; padding:80px 20px; color:#4a5058; }
+    .empty-state .big-icon { font-size:4rem; opacity:0.5; display:block; margin-bottom:16px; }
+    .toast {
+      position:fixed; bottom:30px; right:30px; background:#1a1f27;
+      border:1px solid var(--gold); color:var(--gold-light); padding:12px 24px;
+      border-radius:30px; font-weight:600; font-size:0.8rem; z-index:999;
+      box-shadow:0 8px 28px rgba(0,0,0,0.7); animation:slideUp 0.3s ease;
+      backdrop-filter:blur(8px);
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+    .filter-info { font-size:0.7rem; color:var(--text-muted); margin-top:4px; }
+    .input-text {
+      width:100%; background:#0b0e11; border:1px solid var(--border); color:#fff;
+      padding:8px 12px; border-radius:20px; font-size:0.8rem; margin-bottom:8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="metal-bg"></div>
+  <div class="app-container">
+    <div class="top-bar">
+      <div class="logo-mark">S</div>
+      <div class="top-title">导视牌设计大师<span>·旗舰版</span></div>
+      <div class="top-badge">Signage Lab</div>
+      <div class="stats"><span>色彩<b>150+</b></span><span>导视<b>120+</b></span><span>材质<b>30</b></span><span>工艺<b>25</b></span></div>
+    </div>
+
+    <div class="main-layout">
+      <div class="panel" style="position:sticky; top:20px; max-height:90vh; overflow-y:auto;">
+        <div class="selector-group">
+          <div class="selector-label">📋 项目信息</div>
+          <input type="text" class="input-text" id="projectName" placeholder="项目名称" value="深圳湾科技生态园">
+          <input type="text" class="input-text" id="brandName" placeholder="品牌/机构" value="深圳湾科技发展有限公司">
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">🧭 导视类型 (单选)</div>
+          <div class="scroll-buttons" id="signTypeContainer"></div>
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">🏢 项目场景</div>
+          <div class="button-row" id="sceneButtons"></div>
+        </div>
+        <div class="panel-header"><span>🎛️</span><h3>设计参数</h3></div>
+        <div class="selector-group">
+          <div class="selector-label">📐 风格</div>
+          <div class="button-row" id="styleButtons"></div>
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">🎨 色彩</div>
+          <div class="scroll-buttons" id="colorButtons"></div>
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">🔩 材质</div>
+          <div class="button-row" id="materialButtons"></div>
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">⚙️ 工艺</div>
+          <div class="button-row" id="processButtons"></div>
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">📏 尺寸 (mm)</div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="text" class="dimension-input" id="customSize" value="2400×1200">
+            <div class="button-row" id="sizeButtons"></div>
+          </div>
+        </div>
+        <div class="filter-info" id="selectionSummary">已选: 风格0 色彩0 材质0 工艺0</div>
+        <button class="generate-btn" id="generateMainBtn">⚡ 生成 20 组导视牌方案</button>
+        <div class="action-row">
+          <button class="btn-secondary" id="selectAllStyle">全选风格</button>
+          <button class="btn-secondary" id="selectAllColor">全选色彩</button>
+          <button class="btn-secondary" id="selectAllMaterial">全选材质</button>
+          <button class="btn-secondary" id="selectAllProcess">全选工艺</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-secondary" id="clearAllBtn">清除选择</button>
+          <button class="btn-secondary" id="smartRecommendBtn">✨ 智能推荐</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="font-weight:700; font-size:1.1rem;">📁 方案列表 · <span id="schemeCountDisplay" style="color:var(--gold);">0</span> 组</div>
+          <button class="btn-secondary" id="exportAllBtn" disabled>📤 导出全部提示词</button>
+        </div>
+        <div id="schemesContainer">
+          <div class="empty-state" id="emptyState">
+            <span class="big-icon">🗺️</span>
+            <p>配置参数后点击生成按钮</p>
+            <p style="font-size:0.7rem; color:#555;">获取20组完全不重复的专业导视牌方案</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 色彩数据库 ----------
+      const COLOR_MAP = {
+        '科技蓝':'#3a7bd5','智慧蓝':'#1e90ff','企业蓝':'#0f4c81','深海蓝':'#002b5c','宝石蓝':'#1e3a8a','皇家蓝':'#4169e1','湖水蓝':'#5b9bd5','天空蓝':'#87ceeb','天际蓝':'#6ca6cd','冰川蓝':'#a0c4e2','电光蓝':'#0078d7','数字蓝':'#0057b8','赛博蓝':'#00ffff','海军蓝':'#000080','藏青蓝':'#0000cd','孔雀蓝':'#005b5e','蒂芙尼蓝':'#81d8d0','莫兰迪蓝':'#6c7b95','钢铁蓝':'#4682b4','钴蓝':'#0047ab','普鲁士蓝':'#003153','群青蓝':'#4000ff','远山蓝':'#9eb9d4','雾霾蓝':'#8e9daa','午夜蓝':'#191970','极地蓝':'#b0e0e6','未来蓝':'#2a52be','星际蓝':'#273c66','太空蓝':'#1d2951','量子蓝':'#00bfff',
+        '中国红':'#c41e3a','国旗红':'#de2910','党建红':'#b22222','故宫红':'#9b1b30','朱砂红':'#e63946','大红色':'#ff0000','深红色':'#8b0000','酒红色':'#800020','枣红色':'#722f37','砖红色':'#cb4154','绛红色':'#a52a2a','珊瑚红':'#ff7f50','喜庆红':'#ff0800','宫廷红':'#a52a2a','丹霞红':'#e56a54','烈焰红':'#ff4500','胭脂红':'#9b1b30','玫瑰红':'#c41e3a','中国结红':'#d7000f',
+        '香槟金':'#c9a84c','拉丝金':'#b8952e','钛金色':'#b8a99a','电镀金':'#ffd700','鎏金色':'#d4af37','古铜金':'#b87333','浅金色':'#f5e6c8','深金色':'#b8860b','麦穗金':'#daa520','砂金色':'#d4a373','金属金':'#d4af37','暖金色':'#f0c75e','哑光金':'#c5a55a','镜面金':'#e6c200','琥珀金':'#ffbf00',
+        '银灰色':'#a8b2b8','金属银':'#c0c0c0','拉丝银':'#b0b5b9','镜面银':'#d9d9d9','钛银色':'#a6a6a6','珍珠银':'#e2dfd2','太空银':'#8c9298','未来银':'#c8ccce','冰川银':'#b0c4de','哑光银':'#bfbfbf','工业银':'#9ea2a2','科技银':'#a0aab5',
+        '高级灰':'#8c9298','深灰色':'#4a4f55','浅灰色':'#b0b5b9','中灰色':'#70767a','太空灰':'#5d6368','暖灰色':'#b0a89c','冷灰色':'#8b8f94','水泥灰':'#9e9e9e','岩石灰':'#7f7f7f','枪灰色':'#61666b','烟灰色':'#6e7378','石墨灰':'#4a4f52','工业灰':'#6b6e70','云雾灰':'#d4d4d4','炭灰色':'#36454f',
+        '森林绿':'#2d5a27','松石绿':'#2e8b57','翡翠绿':'#50c878','竹叶绿':'#5d8a4c','橄榄绿':'#556b2f','墨绿色':'#013220','青绿色':'#00fa9a','湖绿色':'#30ba8f','自然绿':'#4c9a2a','生态绿':'#3cb371','抹茶绿':'#9acd32','青苔绿':'#8b9a46','祖母绿':'#50c878','深林绿':'#0b3d0b','草木绿':'#7cfc00',
+        '浅木色':'#deb887','原木色':'#c19a6b','胡桃木色':'#5c4033','橡木色':'#806517','柚木色':'#cda87c','樱桃木色':'#a0522d','白蜡木色':'#c4b5a5','深木色':'#3e2723','复古木色':'#8b5a2b','自然木色':'#c19a6b','碳化木色':'#4e3b31','竹木色':'#c3b091',
+        '曜石黑':'#0d0d0d','钢琴黑':'#010101','哑光黑':'#2d2d2d','炭黑色':'#1a1a1a','深空黑':'#0b0b0b','石墨黑':'#252525','科技黑':'#1c1c1c','雅黑色':'#292929','高级黑':'#141414','商务黑':'#1f1f1f','黑钛色':'#2a2a2a','黑金配色':'#2d2a24',
+        '纯白色':'#ffffff','象牙白':'#fffff0','珍珠白':'#f8f8ff','暖白色':'#fdf5e6','米白色':'#f5f5dc','奶油白':'#fffdd0','月光白':'#f0f8ff','雪白色':'#fffafa','高级白':'#f9f9f9','极简白':'#fefefe'
+      };
+      const ALL_COLORS = Object.keys(COLOR_MAP);
+      const SIGN_TYPES = [
+        {l:'一级导视', items:['精神堡垒','入口形象牌','园区形象牌','企业形象牌','品牌形象牌','项目总标识','地标导视牌','大型立柱导视','景区主入口导视','商业广场主导视','园区主入口导视','学校主入口导视','医院主入口导视','文旅主入口导视','城市门户导视']},
+        {l:'二级导视', items:['总平面图','总导览图','园区导览牌','景区导览牌','商场导览牌','楼栋索引牌','区域分布图','楼层索引牌','科室索引牌','功能区索引牌','路线导引牌','交通导引牌','停车场导引牌','区域导航牌']},
+        {l:'三级导视', items:['方向指示牌','箭头导向牌','道路导向牌','车行导向牌','人行导向牌','楼层方向牌','电梯导向牌','扶梯导向牌','楼梯导向牌','停车导向牌','出口导向牌','入口导向牌','景点导向牌','服务区导向牌','卫生间导向牌']},
+        {l:'四级导视', items:['门牌号','办公室门牌','会议室门牌','校长室门牌','院长室门牌','董事长办公室门牌','总经理办公室门牌','科室牌','班级牌','实验室牌','培训室牌','接待室牌','贵宾室牌','休息室牌','母婴室牌','医务室牌','宿舍门牌','教室门牌','商铺门牌']},
+        {l:'五级导视', items:['卫生间标识','男卫生间标识','女卫生间标识','无障碍卫生间标识','母婴室标识','吸烟区标识','禁烟标识','消防标识','应急出口标识','安全出口标识','停车场标识','收费处标识','服务台标识','咨询处标识','售票处标识','检票口标识','入口标识','出口标识']},
+        {l:'六级导视', items:['禁止吸烟','禁止明火','禁止入内','禁止停车','当心触电','当心坠落','当心碰头','小心地滑','安全警示牌','危险区域警示牌','设备警示牌','施工警示牌','消防警示牌']},
+        {l:'七级导视', items:['企业文化牌','企业简介牌','企业历程牌','发展历程墙','荣誉展示牌','资质展示牌','品牌故事牌','党建文化牌','党建宣传栏','校园文化牌','校史展示牌','医院文化牌','景区介绍牌','展馆介绍牌','名人介绍牌','专家介绍牌','工艺介绍牌']},
+        {l:'八级导视', items:['景点介绍牌','景区导览牌','景点解说牌','文化说明牌','历史介绍牌','文物说明牌','植物介绍牌','动物介绍牌','路线地图牌','游客须知牌','旅游导引牌','打卡点标识牌','观景台标识牌','游客中心标识牌']},
+        {l:'九级导视', items:['医院总索引牌','楼层索引牌','科室索引牌','专家门诊牌','护士站标识','收费处标识','药房标识','检验科标识','放射科标识','急诊科标识','住院部标识','导诊台标识']},
+        {l:'十级导视', items:['校园总平面图','教学楼导视','办公楼导视','图书馆导视','体育馆导视','食堂导视','宿舍导视','实验楼导视','培训楼导视','功能教室导视','班级标识牌','校园文化牌']},
+        {l:'十一级导视', items:['商场总导览牌','品牌索引牌','楼层索引牌','店铺导视牌','停车场导视牌','会员中心导视牌','服务台导视牌','餐饮区导视牌','娱乐区导视牌','儿童区导视牌','活动区导视牌','VIP导视牌']}
+      ];
+      const STYLES = ['现代极简','国际商务','高端商务','科技未来','数字科技','智慧园区','智慧校园','新中式','东方美学','国潮文化','轻奢','工业风','现代工业','极简主义','北欧','高级灰','生态自然','木质自然','文旅景区','红色党建','博物馆','艺术馆','展览展示','未来AI','赛博科技','黑金商务'];
+      const MATERIALS = ['拉丝不锈钢','镜面不锈钢','黑钛不锈钢','钛金不锈钢','铝板','铝塑板','镀锌钢板','钢结构','亚克力','透明亚克力','磨砂亚克力','双色亚克力','发光亚克力','PVC板','雪弗板','木饰面','防腐木','实木','竹木','超白玻璃','钢化玻璃','夹胶玻璃','岩板','大理石','文化石','混凝土','耐候钢','镀锌板','高密度板','树脂板'];
+      const PROCESSES = ['激光切割','激光雕刻','镂空雕刻','UV打印','高清UV打印','丝网印刷','烤漆工艺','氟碳喷涂','电镀工艺','拉丝工艺','镜面工艺','仿古工艺','立体浮雕','金属腐蚀','背发光','侧发光','内发光','树脂发光字','无边发光字','水晶字','金属字','精品字','叠层工艺','隐藏式安装','预埋安装','钢结构焊接'];
+      const SCENES = ['商业综合体','科技园区','校园','医院','文旅景区','政府/党建','博物馆','酒店','产业园','住宅社区','交通枢纽','体育场馆'];
+      const SIZE_PRESETS = ['600×300','800×400','1200×600','1500×800','1800×900','2400×1200','3000×1500','4000×2000'];
+
+      let selectedStyles = new Set();
+      let selectedColors = new Set();
+      let selectedMaterials = new Set();
+      let selectedProcesses = new Set();
+      let selectedSize = '2400×1200';
+      let selectedSignType = '精神堡垒';
+      let selectedScene = '科技园区';
+      window.currentSchemes = [];
+
+      function renderMultiButtons(id, items, selectedSet) {
+        const container = document.getElementById(id);
+        container.innerHTML = '';
+        items.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn';
+          if (selectedSet.has(item)) btn.classList.add('active');
+          btn.textContent = item;
+          btn.addEventListener('click', () => {
+            selectedSet.has(item) ? selectedSet.delete(item) : selectedSet.add(item);
+            btn.classList.toggle('active');
+            updateSummary();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderColorButtons() {
+        const container = document.getElementById('colorButtons');
+        container.innerHTML = '';
+        ALL_COLORS.forEach(color => {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn';
+          if (selectedColors.has(color)) btn.classList.add('active');
+          btn.innerHTML = `<span class="color-dot" style="background:${COLOR_MAP[color] || '#888'};"></span>${color}`;
+          btn.addEventListener('click', () => {
+            selectedColors.has(color) ? selectedColors.delete(color) : selectedColors.add(color);
+            btn.classList.toggle('active');
+            updateSummary();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderSignTypeButtons() {
+        const container = document.getElementById('signTypeContainer');
+        container.innerHTML = '';
+        SIGN_TYPES.forEach(group => {
+          const levelTag = document.createElement('div');
+          levelTag.className = 'level-tag';
+          levelTag.textContent = group.l;
+          container.appendChild(levelTag);
+          group.items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'chip-btn';
+            if (selectedSignType === item) btn.classList.add('active');
+            btn.textContent = item;
+            btn.addEventListener('click', () => {
+              selectedSignType = item;
+              renderSignTypeButtons();
+            });
+            container.appendChild(btn);
+          });
+        });
+      }
+
+      function renderSceneButtons() {
+        const container = document.getElementById('sceneButtons');
+        container.innerHTML = '';
+        SCENES.forEach(scene => {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn';
+          if (selectedScene === scene) btn.classList.add('active');
+          btn.textContent = scene;
+          btn.addEventListener('click', () => { selectedScene = scene; renderSceneButtons(); });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderSizeButtons() {
+        const container = document.getElementById('sizeButtons');
+        container.innerHTML = '';
+        SIZE_PRESETS.forEach(size => {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn';
+          if (selectedSize === size) btn.classList.add('active');
+          btn.textContent = size;
+          btn.addEventListener('click', () => {
+            selectedSize = size;
+            document.getElementById('customSize').value = size;
+            renderSizeButtons();
+          });
+          container.appendChild(btn);
+        });
+        document.getElementById('customSize').addEventListener('input', (e) => {
+          selectedSize = e.target.value.trim() || '2400×1200';
+          renderSizeButtons();
+        });
+      }
+
+      function updateSummary() {
+        document.getElementById('selectionSummary').textContent = `已选: 风格${selectedStyles.size} 色彩${selectedColors.size} 材质${selectedMaterials.size} 工艺${selectedProcesses.size}`;
+      }
+
+      function generateSchemes() {
+        const project = document.getElementById('projectName').value.trim() || '未命名项目';
+        const brand = document.getElementById('brandName').value.trim() || project;
+        const styles = selectedStyles.size ? [...selectedStyles] : [...STYLES];
+        const colors = selectedColors.size ? [...selectedColors] : [...ALL_COLORS];
+        const materials = selectedMaterials.size ? [...selectedMaterials] : [...MATERIALS];
+        const processes = selectedProcesses.size ? [...selectedProcesses] : [...PROCESSES];
+        const schemes = [];
+        const used = new Set();
+        while (schemes.length < 20) {
+          const s = styles[Math.floor(Math.random() * styles.length)];
+          const c = colors[Math.floor(Math.random() * colors.length)];
+          const m = materials[Math.floor(Math.random() * materials.length)];
+          const p = processes[Math.floor(Math.random() * processes.length)];
+          const key = `${s}|${c}|${m}|${p}`;
+          if (!used.has(key)) {
+            used.add(key);
+            schemes.push({
+              id: schemes.length+1, style:s, color:c, material:m, process:p,
+              size:selectedSize, scene:selectedScene, signFunc:selectedSignType,
+              project, brand,
+              prompt: `【方案${schemes.length+1}】${s} · ${c} · ${m} · ${p}\n\n生成一张100%正面平视视角的导视牌效果图，导视牌完整入镜，禁止透视变形、倾斜、侧视角、俯仰视角，禁止裁切。文字清晰无乱码。\n项目：${project} | 品牌：${brand}\n场景：${selectedScene} | 导视类型：${selectedSignType} | 尺寸：${selectedSize}mm\n风格：${s} | 色彩：${c} | 主材质：${m} | 工艺：${p}\n要求：清晰展示材质纹理(${m})、边缘倒角、立体厚度、安装结构。图标与箭头明确，信息层级清晰。真实光影，商业落地品质。背景${selectedScene.includes('户外')?'户外环境':'室内空间'}虚化。`
+            });
+          }
+        }
+        window.currentSchemes = schemes;
+        renderSchemeCards(schemes);
+        document.getElementById('schemeCountDisplay').textContent = schemes.length;
+        document.getElementById('exportAllBtn').disabled = false;
+        document.getElementById('emptyState').style.display = 'none';
+        showToast(`✅ 已生成 ${schemes.length} 组独特方案`);
+      }
+
+      function renderSchemeCards(schemes) {
+        const container = document.getElementById('schemesContainer');
+        container.innerHTML = schemes.map(s => `
+          <div class="scheme-card">
+            <div class="card-header">
+              <span class="scheme-index">方案 ${s.id}/20</span>
+              <div class="attribute-chips">
+                <span class="attr-chip style">${s.style}</span>
+                <span class="attr-chip color">${s.color}</span>
+                <span class="attr-chip material">${s.material}</span>
+                <span class="attr-chip process">${s.process}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="info-line">
+                <div>📐 <span>尺寸</span> ${s.size}mm</div>
+                <div>🏢 <span>场景</span> ${s.scene}</div>
+                <div>🧭 <span>类型</span> ${s.signFunc}</div>
+              </div>
+              <div class="prompt-container">
+                <span class="prompt-label">🤖 AI绘画提示词</span>
+                ${escapeHTML(s.prompt)}
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="copy-btn copy-prompt-btn" data-index="${s.id-1}">📋 复制提示词</button>
+              <button class="copy-btn copy-summary-btn" data-index="${s.id-1}">📝 复制摘要</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // 事件委托：处理所有复制按钮点击
+      document.getElementById('schemesContainer').addEventListener('click', function(e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const index = parseInt(btn.getAttribute('data-index'), 10);
+        if (isNaN(index) || !window.currentSchemes[index]) return;
+
+        if (btn.classList.contains('copy-prompt-btn')) {
+          const text = window.currentSchemes[index].prompt;
+          copyToClipboard(text, '✅ 提示词已复制');
+        } else if (btn.classList.contains('copy-summary-btn')) {
+          const s = window.currentSchemes[index];
+          const summary = `方案${s.id} | ${s.style} ${s.color} ${s.material} ${s.process} | ${s.size}mm | ${s.scene} ${s.signFunc}`;
+          copyToClipboard(summary, '✅ 摘要已复制');
+        }
+      });
+
+      function copyToClipboard(text, successMsg) {
+        if (!text) return;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('⚠️ 复制失败，请手动复制');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function exportAllPrompts() {
+        if (!window.currentSchemes.length) return;
+        const allText = window.currentSchemes.map(s => s.prompt).join('\n\n' + '─'.repeat(50) + '\n\n');
+        copyToClipboard(allText, '📤 全部20组提示词已复制');
+      }
+
+      function showToast(msg) {
+        const old = document.querySelector('.toast'); if (old) old.remove();
+        const t = document.createElement('div'); t.className='toast'; t.textContent=msg;
+        document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+      }
+
+      // 按钮事件绑定
+      document.getElementById('generateMainBtn').addEventListener('click', generateSchemes);
+      document.getElementById('selectAllStyle').addEventListener('click', ()=>{
+        STYLES.forEach(s=>selectedStyles.add(s)); renderMultiButtons('styleButtons',STYLES,selectedStyles); updateSummary();
+      });
+      document.getElementById('selectAllColor').addEventListener('click', ()=>{
+        ALL_COLORS.forEach(c=>selectedColors.add(c)); renderColorButtons(); updateSummary();
+      });
+      document.getElementById('selectAllMaterial').addEventListener('click', ()=>{
+        MATERIALS.forEach(m=>selectedMaterials.add(m)); renderMultiButtons('materialButtons',MATERIALS,selectedMaterials); updateSummary();
+      });
+      document.getElementById('selectAllProcess').addEventListener('click', ()=>{
+        PROCESSES.forEach(p=>selectedProcesses.add(p)); renderMultiButtons('processButtons',PROCESSES,selectedProcesses); updateSummary();
+      });
+      document.getElementById('clearAllBtn').addEventListener('click', ()=>{
+        selectedStyles.clear(); selectedColors.clear(); selectedMaterials.clear(); selectedProcesses.clear();
+        renderMultiButtons('styleButtons',STYLES,selectedStyles);
+        renderColorButtons();
+        renderMultiButtons('materialButtons',MATERIALS,selectedMaterials);
+        renderMultiButtons('processButtons',PROCESSES,selectedProcesses);
+        updateSummary();
+      });
+      document.getElementById('smartRecommendBtn').addEventListener('click', ()=>{
+        selectedStyles.clear(); selectedColors.clear(); selectedMaterials.clear(); selectedProcesses.clear();
+        ['现代极简','科技未来','国际商务','轻奢','北欧','工业风'].forEach(s=>selectedStyles.add(s));
+        ['商务蓝','香槟金','高级灰','钛金色','自然木色'].forEach(c=>selectedColors.add(c));
+        ['拉丝不锈钢','铝板','亚克力','木饰面','超白玻璃'].forEach(m=>selectedMaterials.add(m));
+        ['UV打印','激光切割','背发光','立体浮雕','烤漆工艺'].forEach(p=>selectedProcesses.add(p));
+        renderMultiButtons('styleButtons',STYLES,selectedStyles);
+        renderColorButtons();
+        renderMultiButtons('materialButtons',MATERIALS,selectedMaterials);
+        renderMultiButtons('processButtons',PROCESSES,selectedProcesses);
+        updateSummary();
+      });
+      document.getElementById('exportAllBtn').addEventListener('click', exportAllPrompts);
+
+      // 初始化渲染
+      renderMultiButtons('styleButtons', STYLES, selectedStyles);
+      renderColorButtons();
+      renderMultiButtons('materialButtons', MATERIALS, selectedMaterials);
+      renderMultiButtons('processButtons', PROCESSES, selectedProcesses);
+      renderSignTypeButtons();
+      renderSceneButtons();
+      renderSizeButtons();
+      updateSummary();
+      document.getElementById('smartRecommendBtn').click();
+    })();
+  </script>
+</body>
+</html>
