@@ -67,15 +67,15 @@
     .stats b { color:var(--gold-light); }
     .main-layout {
       display:grid;
-      grid-template-columns: minmax(380px, 420px) 1fr;
+      grid-template-columns: minmax(440px, 480px) 1fr;
       gap:20px;
       align-items:start;
       width: 100%;
     }
-    @media (max-width:1200px) {
+    @media (max-width:1300px) {
       .main-layout {
         grid-template-columns: 1fr;
-        max-width: 700px;
+        max-width: 750px;
         margin: 0 auto;
       }
     }
@@ -119,7 +119,7 @@
       border:1px solid rgba(255,255,255,0.15); flex-shrink:0;
     }
     .scroll-buttons {
-      max-height:200px; overflow-y:auto; display:flex; flex-wrap:wrap; gap:6px;
+      max-height:180px; overflow-y:auto; display:flex; flex-wrap:wrap; gap:6px;
       padding-right:4px; margin-bottom:4px;
     }
     .scroll-buttons::-webkit-scrollbar { width:4px; }
@@ -178,6 +178,7 @@
     .attr-chip.color { border-color:#3a7bd5; color:#8bb5f5; }
     .attr-chip.material { border-color:#3c9d6e; color:#7ed6a5; }
     .attr-chip.process { border-color:#aa5cb5; color:#d9a3e0; }
+    .attr-chip.form { border-color:#d4a843; color:#f0c75e; }
     .card-body { padding:14px 16px; flex:1; display:flex; flex-direction:column; gap:10px; }
     .info-line { display:flex; flex-wrap:wrap; gap:12px 20px; font-size:0.7rem; color:var(--text-secondary); }
     .info-line span { font-weight:600; color:#cbd5e0; }
@@ -233,7 +234,7 @@
       <div class="logo-mark">S</div>
       <div class="top-title">导视牌设计大师<span>·旗舰版</span></div>
       <div class="top-badge">Signage Lab</div>
-      <div class="stats"><span>色彩<b>150+</b></span><span>导视<b>120+</b></span><span>材质<b>30</b></span><span>工艺<b>25</b></span></div>
+      <div class="stats"><span>风格<b id="styleCount">100+</b></span><span>色彩<b>150+</b></span><span>导视<b>120+</b></span><span>造型<b>130+</b></span><span>材质<b>30</b></span><span>工艺<b>25</b></span></div>
     </div>
 
     <div class="main-layout">
@@ -257,7 +258,11 @@
         <div class="panel-header"><span>🎛️</span><h3>设计参数</h3></div>
         <div class="selector-group">
           <div class="selector-label">📐 风格</div>
-          <div class="button-row" id="styleButtons"></div>
+          <div class="scroll-buttons" id="styleButtons" style="max-height: none; overflow: visible;"></div>
+        </div>
+        <div class="selector-group">
+          <div class="selector-label">🏗️ 导视牌造型</div>
+          <div class="scroll-buttons" id="formTypeContainer"></div>
         </div>
         <div class="selector-group">
           <div class="selector-label">🎨 色彩</div>
@@ -278,10 +283,11 @@
             <div class="button-row" id="sizeButtons"></div>
           </div>
         </div>
-        <div class="filter-info" id="selectionSummary">已选: 风格0 色彩0 材质0 工艺0</div>
+        <div class="filter-info" id="selectionSummary">已选: 风格0 色彩0 造型0 材质0 工艺0</div>
         <button class="generate-btn" id="generateMainBtn">⚡ 生成 20 组导视牌方案</button>
         <div class="action-row">
           <button class="btn-secondary" id="selectAllStyle">全选风格</button>
+          <button class="btn-secondary" id="selectAllForm">全选造型</button>
           <button class="btn-secondary" id="selectAllColor">全选色彩</button>
           <button class="btn-secondary" id="selectAllMaterial">全选材质</button>
           <button class="btn-secondary" id="selectAllProcess">全选工艺</button>
@@ -310,7 +316,6 @@
 
   <script>
     (function() {
-      // ---------- 色彩数据库 ----------
       const COLOR_MAP = {
         '科技蓝':'#3a7bd5','智慧蓝':'#1e90ff','企业蓝':'#0f4c81','深海蓝':'#002b5c','宝石蓝':'#1e3a8a','皇家蓝':'#4169e1','湖水蓝':'#5b9bd5','天空蓝':'#87ceeb','天际蓝':'#6ca6cd','冰川蓝':'#a0c4e2','电光蓝':'#0078d7','数字蓝':'#0057b8','赛博蓝':'#00ffff','海军蓝':'#000080','藏青蓝':'#0000cd','孔雀蓝':'#005b5e','蒂芙尼蓝':'#81d8d0','莫兰迪蓝':'#6c7b95','钢铁蓝':'#4682b4','钴蓝':'#0047ab','普鲁士蓝':'#003153','群青蓝':'#4000ff','远山蓝':'#9eb9d4','雾霾蓝':'#8e9daa','午夜蓝':'#191970','极地蓝':'#b0e0e6','未来蓝':'#2a52be','星际蓝':'#273c66','太空蓝':'#1d2951','量子蓝':'#00bfff',
         '中国红':'#c41e3a','国旗红':'#de2910','党建红':'#b22222','故宫红':'#9b1b30','朱砂红':'#e63946','大红色':'#ff0000','深红色':'#8b0000','酒红色':'#800020','枣红色':'#722f37','砖红色':'#cb4154','绛红色':'#a52a2a','珊瑚红':'#ff7f50','喜庆红':'#ff0800','宫廷红':'#a52a2a','丹霞红':'#e56a54','烈焰红':'#ff4500','胭脂红':'#9b1b30','玫瑰红':'#c41e3a','中国结红':'#d7000f',
@@ -336,16 +341,47 @@
         {l:'十级导视', items:['校园总平面图','教学楼导视','办公楼导视','图书馆导视','体育馆导视','食堂导视','宿舍导视','实验楼导视','培训楼导视','功能教室导视','班级标识牌','校园文化牌']},
         {l:'十一级导视', items:['商场总导览牌','品牌索引牌','楼层索引牌','店铺导视牌','停车场导视牌','会员中心导视牌','服务台导视牌','餐饮区导视牌','娱乐区导视牌','儿童区导视牌','活动区导视牌','VIP导视牌']}
       ];
-      const STYLES = ['现代极简','国际商务','高端商务','科技未来','数字科技','智慧园区','智慧校园','新中式','东方美学','国潮文化','轻奢','工业风','现代工业','极简主义','北欧','高级灰','生态自然','木质自然','文旅景区','红色党建','博物馆','艺术馆','展览展示','未来AI','赛博科技','黑金商务'];
       const MATERIALS = ['拉丝不锈钢','镜面不锈钢','黑钛不锈钢','钛金不锈钢','铝板','铝塑板','镀锌钢板','钢结构','亚克力','透明亚克力','磨砂亚克力','双色亚克力','发光亚克力','PVC板','雪弗板','木饰面','防腐木','实木','竹木','超白玻璃','钢化玻璃','夹胶玻璃','岩板','大理石','文化石','混凝土','耐候钢','镀锌板','高密度板','树脂板'];
       const PROCESSES = ['激光切割','激光雕刻','镂空雕刻','UV打印','高清UV打印','丝网印刷','烤漆工艺','氟碳喷涂','电镀工艺','拉丝工艺','镜面工艺','仿古工艺','立体浮雕','金属腐蚀','背发光','侧发光','内发光','树脂发光字','无边发光字','水晶字','金属字','精品字','叠层工艺','隐藏式安装','预埋安装','钢结构焊接'];
       const SCENES = ['商业综合体','科技园区','校园','医院','文旅景区','政府/党建','博物馆','酒店','产业园','住宅社区','交通枢纽','体育场馆'];
       const SIZE_PRESETS = ['600×300','800×400','1200×600','1500×800','1800×900','2400×1200','3000×1500','4000×2000'];
 
+      // ---------- 导视风格数据库（增强版）----------
+      const STYLE_CATEGORIES = [
+        {l:'商业风格', items:['现代极简风','现代商务风','国际商务风','总部办公风','高端商务风','金融机构风','上市企业风','世界500强风','轻奢商务风','黑金商务风','白金商务风']},
+        {l:'科技风格', items:['科技未来风','数字科技风','智慧城市风','智慧园区风','未来实验室风','AI科技风','机器人科技风','量子科技风','赛博科技风','元宇宙风','数字矩阵风','星际科技风','宇宙探索风','太空科技风','芯片科技风','数据中心风']},
+        {l:'校园风格', items:['现代校园风','书香校园风','智慧校园风','国际学校风','大学学术风','学院派风格','图书馆风格','教育文化风','青少年活力风']},
+        {l:'医疗风格', items:['现代医疗风','国际医院风','智慧医疗风','生命科学风','生物科技风','健康生态风','康养中心风','高端诊疗风']},
+        {l:'文旅风格', items:['文化旅游风','景区导览风','自然生态风','山水文化风','地域文化风','民俗文化风','古镇文化风','非遗文化风','历史文化风','国风文旅风']},
+        {l:'中式风格', items:['新中式风','现代新中式风','宋式美学风','唐风风格','明式风格','东方禅意风','国潮风','东方雅韵风','徽派风格','江南园林风','故宫文化风','书院文化风']},
+        {l:'工业风格', items:['工业风','现代工业风','重工业风','智能制造风','工业4.0风','机械科技风','钢铁工业风','能源工业风','装备制造风']},
+        {l:'艺术风格', items:['现代艺术风','极简艺术风','装置艺术风','雕塑艺术风','当代艺术风','美术馆风','博物馆风','展览展示风','几何艺术风','解构主义风','参数化设计风']},
+        {l:'国际流派风格', items:['包豪斯风格','现代主义风格','后现代主义风格','极简主义风格','新未来主义风格','高技派风格','流线型风格','解构主义风格','参数化设计风格','生态主义风格','有机建筑风格','扎哈曲线风格','诺曼福斯特风格','安藤忠雄风格','隈研吾风格','妹岛和世风格']},
+        {l:'党建政务风格', items:['红色党建风','党群服务中心风','新时代文明实践站风','政府机关风','政务大厅风','红色教育基地风','廉政文化风','军旅文化风','警务文化风']},
+        {l:'高端定制风格', items:['奢侈品风格','五星级酒店风格','私人会所风格','高端地产风格','豪宅社区风格','国际品牌风格','艺术酒店风格','精品度假区风格','收藏馆风格','名人馆风格']}
+      ];
+      const ALL_STYLES = STYLE_CATEGORIES.reduce((acc, group) => acc.concat(group.items), []);
+
+      // ---------- 导视牌造型数据库 ----------
+      const FORM_TYPES = [
+        {l:'一、立柱式导视牌', items:['单立柱导视牌','双立柱导视牌','三立柱导视牌','四立柱导视牌','钢结构立柱导视牌','铝板立柱导视牌','木纹立柱导视牌','石材立柱导视牌','异形立柱导视牌','圆柱形导视牌','方柱形导视牌','锥形导视牌','梯形导视牌','组合立柱导视牌','精神堡垒式导视牌','超高立柱导视牌','地标立柱导视牌','企业形象立柱导视牌','园区入口立柱导视牌','景区入口立柱导视牌']},
+        {l:'二、落地式导视牌', items:['矩形落地牌','方形落地牌','圆形落地牌','椭圆形落地牌','弧形落地牌','波浪形落地牌','异形落地牌','折线落地牌','几何体落地牌','立体折面落地牌','多边形落地牌','雕塑式落地牌','景观式落地牌','艺术装置式导视牌']},
+        {l:'三、平板式导视牌', items:['单面平板牌','双面平板牌','超薄平板牌','金属平板牌','玻璃平板牌','木质平板牌','亚克力平板牌','岩板平板牌','磁吸平板牌','模块化平板牌']},
+        {l:'四、悬挂式导视牌', items:['吊顶导视牌','双面吊牌','单面吊牌','通道吊牌','商场吊牌','医院吊牌','校园吊牌','机场吊牌','地铁吊牌','灯箱吊牌','发光吊牌','异形吊牌']},
+        {l:'五、壁挂式导视牌', items:['平面壁挂牌','立体壁挂牌','金属壁挂牌','亚克力壁挂牌','玻璃壁挂牌','木质壁挂牌','组合壁挂牌','模块壁挂牌','文化墙壁挂牌','信息展示牌']},
+        {l:'六、雕塑式导视牌', items:['企业雕塑导视','景观雕塑导视','抽象雕塑导视','艺术雕塑导视','文化雕塑导视','城市雕塑导视','科技雕塑导视','未来雕塑导视','品牌雕塑导视','IP雕塑导视']},
+        {l:'七、景观融合式导视牌', items:['花坛结合导视','树池结合导视','景石结合导视','水景结合导视','草坪结合导视','景观墙结合导视','景观座椅结合导视','雕塑结合导视','绿植结合导视']},
+        {l:'八、精神堡垒造型', items:['矩形精神堡垒','折面精神堡垒','弧形精神堡垒','流线精神堡垒','科技精神堡垒','发光精神堡垒','镂空精神堡垒','艺术精神堡垒','雕塑精神堡垒','未来感精神堡垒','企业总部精神堡垒','产业园精神堡垒']},
+        {l:'九、几何造型导视', items:['圆形','半圆形','椭圆形','方形','长方形','梯形','三角形','菱形','六边形','八边形','钻石形','蜂巢形','折线形','切角形','流线形','参数化曲面','不规则几何体']},
+        {l:'十、现代创意导视牌', items:['折纸造型导视','书本造型导视','卷轴造型导视','展开页造型导视','树叶造型导视','羽毛造型导视','竹简造型导视','云朵造型导视','山峰造型导视','浪花造型导视','火焰造型导视','光束造型导视','星球造型导视','轨道造型导视','科技芯片造型导视','DNA造型导视','莫比乌斯环导视','无限符号导视','数字矩阵导视','未来舱体导视']}
+      ];
+      const ALL_FORM_TYPES = FORM_TYPES.reduce((acc, group) => acc.concat(group.items), []);
+
       let selectedStyles = new Set();
       let selectedColors = new Set();
       let selectedMaterials = new Set();
       let selectedProcesses = new Set();
+      let selectedFormTypes = new Set();
       let selectedSize = '2400×1200';
       let selectedSignType = '精神堡垒';
       let selectedScene = '科技园区';
@@ -365,6 +401,29 @@
             updateSummary();
           });
           container.appendChild(btn);
+        });
+      }
+
+      function renderStyleButtons() {
+        const container = document.getElementById('styleButtons');
+        container.innerHTML = '';
+        STYLE_CATEGORIES.forEach(group => {
+          const levelTag = document.createElement('div');
+          levelTag.className = 'level-tag';
+          levelTag.textContent = group.l;
+          container.appendChild(levelTag);
+          group.items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'chip-btn';
+            if (selectedStyles.has(item)) btn.classList.add('active');
+            btn.textContent = item;
+            btn.addEventListener('click', () => {
+              selectedStyles.has(item) ? selectedStyles.delete(item) : selectedStyles.add(item);
+              btn.classList.toggle('active');
+              updateSummary();
+            });
+            container.appendChild(btn);
+          });
         });
       }
 
@@ -407,6 +466,29 @@
         });
       }
 
+      function renderFormTypeButtons() {
+        const container = document.getElementById('formTypeContainer');
+        container.innerHTML = '';
+        FORM_TYPES.forEach(group => {
+          const levelTag = document.createElement('div');
+          levelTag.className = 'level-tag';
+          levelTag.textContent = group.l;
+          container.appendChild(levelTag);
+          group.items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'chip-btn';
+            if (selectedFormTypes.has(item)) btn.classList.add('active');
+            btn.textContent = item;
+            btn.addEventListener('click', () => {
+              selectedFormTypes.has(item) ? selectedFormTypes.delete(item) : selectedFormTypes.add(item);
+              btn.classList.toggle('active');
+              updateSummary();
+            });
+            container.appendChild(btn);
+          });
+        });
+      }
+
       function renderSceneButtons() {
         const container = document.getElementById('sceneButtons');
         container.innerHTML = '';
@@ -442,16 +524,17 @@
       }
 
       function updateSummary() {
-        document.getElementById('selectionSummary').textContent = `已选: 风格${selectedStyles.size} 色彩${selectedColors.size} 材质${selectedMaterials.size} 工艺${selectedProcesses.size}`;
+        document.getElementById('selectionSummary').textContent = `已选: 风格${selectedStyles.size} 色彩${selectedColors.size} 造型${selectedFormTypes.size} 材质${selectedMaterials.size} 工艺${selectedProcesses.size}`;
       }
 
       function generateSchemes() {
         const project = document.getElementById('projectName').value.trim() || '未命名项目';
         const brand = document.getElementById('brandName').value.trim() || project;
-        const styles = selectedStyles.size ? [...selectedStyles] : [...STYLES];
+        const styles = selectedStyles.size ? [...selectedStyles] : [...ALL_STYLES];
         const colors = selectedColors.size ? [...selectedColors] : [...ALL_COLORS];
         const materials = selectedMaterials.size ? [...selectedMaterials] : [...MATERIALS];
         const processes = selectedProcesses.size ? [...selectedProcesses] : [...PROCESSES];
+        const formTypes = selectedFormTypes.size ? [...selectedFormTypes] : [...ALL_FORM_TYPES];
         const schemes = [];
         const used = new Set();
         while (schemes.length < 20) {
@@ -459,14 +542,18 @@
           const c = colors[Math.floor(Math.random() * colors.length)];
           const m = materials[Math.floor(Math.random() * materials.length)];
           const p = processes[Math.floor(Math.random() * processes.length)];
-          const key = `${s}|${c}|${m}|${p}`;
+          const f = formTypes[Math.floor(Math.random() * formTypes.length)];
+          const key = `${s}|${c}|${m}|${p}|${f}`;
           if (!used.has(key)) {
             used.add(key);
+            const styleCategory = STYLE_CATEGORIES.find(g => g.items.includes(s))?.l || '';
+            const formCategory = FORM_TYPES.find(g => g.items.includes(f))?.l || '';
             schemes.push({
               id: schemes.length+1, style:s, color:c, material:m, process:p,
+              formType:f, formCategory:formCategory, styleCategory:styleCategory,
               size:selectedSize, scene:selectedScene, signFunc:selectedSignType,
               project, brand,
-              prompt: `【方案${schemes.length+1}】${s} · ${c} · ${m} · ${p}\n\n生成一张100%正面平视视角的导视牌效果图，导视牌完整入镜，禁止透视变形、倾斜、侧视角、俯仰视角，禁止裁切。文字清晰无乱码。\n项目：${project} | 品牌：${brand}\n场景：${selectedScene} | 导视类型：${selectedSignType} | 尺寸：${selectedSize}mm\n风格：${s} | 色彩：${c} | 主材质：${m} | 工艺：${p}\n要求：清晰展示材质纹理(${m})、边缘倒角、立体厚度、安装结构。图标与箭头明确，信息层级清晰。真实光影，商业落地品质。背景${selectedScene.includes('户外')?'户外环境':'室内空间'}虚化。`
+              prompt: `【方案${schemes.length+1}】${s} · ${c} · ${m} · ${p} · ${f}\n\n生成一张100%正面平视视角的导视牌效果图，导视牌完整入镜，禁止透视变形、倾斜、侧视角、俯仰视角，禁止裁切。文字清晰无乱码。\n项目：${project} | 品牌：${brand}\n场景：${selectedScene} | 导视类型：${selectedSignType} | 尺寸：${selectedSize}mm\n风格：${s} | 风格大类：${styleCategory} | 色彩：${c} | 主材质：${m} | 工艺：${p}\n造型：${f} | 造型大类：${formCategory}\n要求：清晰展示材质纹理(${m})、边缘倒角、立体厚度、安装结构。图标与箭头明确，信息层级清晰。真实光影，商业落地品质。背景${selectedScene.includes('户外')?'户外环境':'室内空间'}虚化。`
             });
           }
         }
@@ -486,6 +573,7 @@
               <span class="scheme-index">方案 ${s.id}/20</span>
               <div class="attribute-chips">
                 <span class="attr-chip style">${s.style}</span>
+                <span class="attr-chip form">${s.formType}</span>
                 <span class="attr-chip color">${s.color}</span>
                 <span class="attr-chip material">${s.material}</span>
                 <span class="attr-chip process">${s.process}</span>
@@ -496,6 +584,7 @@
                 <div>📐 <span>尺寸</span> ${s.size}mm</div>
                 <div>🏢 <span>场景</span> ${s.scene}</div>
                 <div>🧭 <span>类型</span> ${s.signFunc}</div>
+                <div>🏗️ <span>造型</span> ${s.formType}</div>
               </div>
               <div class="prompt-container">
                 <span class="prompt-label">🤖 AI绘画提示词</span>
@@ -527,7 +616,7 @@
           copyToClipboard(text, '✅ 提示词已复制');
         } else if (btn.classList.contains('copy-summary-btn')) {
           const s = window.currentSchemes[index];
-          const summary = `方案${s.id} | ${s.style} ${s.color} ${s.material} ${s.process} | ${s.size}mm | ${s.scene} ${s.signFunc}`;
+          const summary = `方案${s.id} | ${s.style} ${s.formType} ${s.color} ${s.material} ${s.process} | ${s.size}mm | ${s.scene} ${s.signFunc}`;
           copyToClipboard(summary, '✅ 摘要已复制');
         }
       });
@@ -571,7 +660,10 @@
 
       document.getElementById('generateMainBtn').addEventListener('click', generateSchemes);
       document.getElementById('selectAllStyle').addEventListener('click', ()=>{
-        STYLES.forEach(s=>selectedStyles.add(s)); renderMultiButtons('styleButtons',STYLES,selectedStyles); updateSummary();
+        ALL_STYLES.forEach(s=>selectedStyles.add(s)); renderStyleButtons(); updateSummary();
+      });
+      document.getElementById('selectAllForm').addEventListener('click', ()=>{
+        ALL_FORM_TYPES.forEach(f=>selectedFormTypes.add(f)); renderFormTypeButtons(); updateSummary();
       });
       document.getElementById('selectAllColor').addEventListener('click', ()=>{
         ALL_COLORS.forEach(c=>selectedColors.add(c)); renderColorButtons(); updateSummary();
@@ -583,35 +675,40 @@
         PROCESSES.forEach(p=>selectedProcesses.add(p)); renderMultiButtons('processButtons',PROCESSES,selectedProcesses); updateSummary();
       });
       document.getElementById('clearAllBtn').addEventListener('click', ()=>{
-        selectedStyles.clear(); selectedColors.clear(); selectedMaterials.clear(); selectedProcesses.clear();
-        renderMultiButtons('styleButtons',STYLES,selectedStyles);
+        selectedStyles.clear(); selectedColors.clear(); selectedMaterials.clear(); selectedProcesses.clear(); selectedFormTypes.clear();
+        renderStyleButtons();
         renderColorButtons();
+        renderFormTypeButtons();
         renderMultiButtons('materialButtons',MATERIALS,selectedMaterials);
         renderMultiButtons('processButtons',PROCESSES,selectedProcesses);
         updateSummary();
       });
       document.getElementById('smartRecommendBtn').addEventListener('click', ()=>{
-        selectedStyles.clear(); selectedColors.clear(); selectedMaterials.clear(); selectedProcesses.clear();
-        ['现代极简','科技未来','国际商务','轻奢','北欧','工业风'].forEach(s=>selectedStyles.add(s));
-        ['商务蓝','香槟金','高级灰','钛金色','自然木色'].forEach(c=>selectedColors.add(c));
-        ['拉丝不锈钢','铝板','亚克力','木饰面','超白玻璃'].forEach(m=>selectedMaterials.add(m));
-        ['UV打印','激光切割','背发光','立体浮雕','烤漆工艺'].forEach(p=>selectedProcesses.add(p));
-        renderMultiButtons('styleButtons',STYLES,selectedStyles);
+        selectedStyles.clear(); selectedColors.clear(); selectedMaterials.clear(); selectedProcesses.clear(); selectedFormTypes.clear();
+        ['现代极简风','现代商务风','国际商务风','科技未来风','数字科技风','智慧园区风','新中式风','现代新中式风','工业风','现代工业风','极简主义风格','红色党建风','博物馆风','展览展示风','赛博科技风','未来AI风','高端商务风','轻奢商务风','生态自然风','国潮风','东方雅韵风','文化旅游风','自然生态风','高端地产风格','艺术酒店风格'].forEach(s=>selectedStyles.add(s));
+        ['商务蓝','香槟金','高级灰','钛金色','自然木色','科技蓝','中国红','深灰色','银灰色','森林绿'].forEach(c=>selectedColors.add(c));
+        ['拉丝不锈钢','铝板','亚克力','木饰面','超白玻璃','镜面不锈钢','钛金不锈钢','岩板','大理石','耐候钢'].forEach(m=>selectedMaterials.add(m));
+        ['UV打印','激光切割','背发光','立体浮雕','烤漆工艺','氟碳喷涂','镂空雕刻','金属腐蚀','镜面工艺','电镀工艺'].forEach(p=>selectedProcesses.add(p));
+        ['矩形精神堡垒','单立柱导视牌','矩形落地牌','吊顶导视牌','平面壁挂牌','单面平板牌','圆形','方形','折纸造型导视','景观式落地牌','科技精神堡垒','流线精神堡垒','发光吊牌','艺术雕塑导视','双面平板牌','立体折面落地牌','弧形精神堡垒','未来感精神堡垒','参数化曲面','不规则几何体'].forEach(f=>selectedFormTypes.add(f));
+        renderStyleButtons();
         renderColorButtons();
+        renderFormTypeButtons();
         renderMultiButtons('materialButtons',MATERIALS,selectedMaterials);
         renderMultiButtons('processButtons',PROCESSES,selectedProcesses);
         updateSummary();
       });
       document.getElementById('exportAllBtn').addEventListener('click', exportAllPrompts);
 
-      renderMultiButtons('styleButtons', STYLES, selectedStyles);
+      renderStyleButtons();
       renderColorButtons();
+      renderFormTypeButtons();
       renderMultiButtons('materialButtons', MATERIALS, selectedMaterials);
       renderMultiButtons('processButtons', PROCESSES, selectedProcesses);
       renderSignTypeButtons();
       renderSceneButtons();
       renderSizeButtons();
       updateSummary();
+      document.getElementById('styleCount').textContent = ALL_STYLES.length + '+';
       document.getElementById('smartRecommendBtn').click();
     })();
   </script>
